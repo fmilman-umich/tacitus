@@ -9,11 +9,11 @@ const C = {
 };
 
 const BATCHES = [
-  {id:1,lot:"NJB-2024-017",molecule:"mAb-072",phase:"Phase II",type:"GMP",start:"May 1",end:"May 17",status:"released",titer:3.9,viability:96.4,deviations:0,cqaPass:5,cqaTotal:5,confidence:97.8},
-  {id:2,lot:"NJB-2024-016",molecule:"mAb-072",phase:"Phase II",type:"GMP",start:"Apr 9",end:"Apr 25",status:"released",titer:3.8,viability:95.1,deviations:0,cqaPass:5,cqaTotal:5,confidence:98.2},
-  {id:3,lot:"NJB-2024-015",molecule:"ADC-019",phase:"Tech Transfer",type:"Engineering",start:"Mar 20",end:"Apr 5",status:"deviation_closed",titer:3.1,viability:91.2,deviations:1,cqaPass:4,cqaTotal:5,confidence:94.1},
-  {id:4,lot:"NJB-2024-014",molecule:"mAb-072",phase:"Phase II",type:"GMP",start:"Mar 2",end:"Mar 18",status:"released",titer:3.6,viability:94.8,deviations:0,cqaPass:5,cqaTotal:5,confidence:96.5},
-  {id:5,lot:"NJB-2024-013",molecule:"mAb-031",phase:"PPQ",type:"PPQ",start:"Feb 12",end:"Feb 28",status:"released",titer:3.5,viability:95.9,deviations:0,cqaPass:5,cqaTotal:5,confidence:97.1},
+  {id:1,lot:"BPC-2024-017",molecule:"mAb-072",phase:"Phase II",type:"GMP",start:"May 1",end:"May 17",status:"released",titer:3.9,viability:96.4,deviations:0,cqaPass:5,cqaTotal:5,confidence:97.8},
+  {id:2,lot:"BPC-2024-016",molecule:"mAb-072",phase:"Phase II",type:"GMP",start:"Apr 9",end:"Apr 25",status:"released",titer:3.8,viability:95.1,deviations:0,cqaPass:5,cqaTotal:5,confidence:98.2},
+  {id:3,lot:"BPC-2024-015",molecule:"ADC-019",phase:"Tech Transfer",type:"Engineering",start:"Mar 20",end:"Apr 5",status:"deviation_closed",titer:3.1,viability:91.2,deviations:1,cqaPass:4,cqaTotal:5,confidence:94.1},
+  {id:4,lot:"BPC-2024-014",molecule:"mAb-072",phase:"Phase II",type:"GMP",start:"Mar 2",end:"Mar 18",status:"released",titer:3.6,viability:94.8,deviations:0,cqaPass:5,cqaTotal:5,confidence:96.5},
+  {id:5,lot:"BPC-2024-013",molecule:"mAb-031",phase:"PPQ",type:"PPQ",start:"Feb 12",end:"Feb 28",status:"released",titer:3.5,viability:95.9,deviations:0,cqaPass:5,cqaTotal:5,confidence:97.1},
 ];
 
 const TITER_TREND = [
@@ -39,11 +39,110 @@ const CQA = [
   {attr:"Glycosylation G0F",value:34.2,lo:28.0,hi:42.0,unit:"%",method:"N-Glycan HILIC",pass:true},
 ];
 
-const EM_DATA = [
-  {suite:"Suite A ISO 7",viable:2,action:10,alert:5,date:"May 15"},
-  {suite:"Suite A ISO 5",viable:0,action:1,alert:0,date:"May 15"},
-  {suite:"Suite B ISO 7",viable:3,action:10,alert:5,date:"May 14"},
-  {suite:"Corridor Grade C",viable:8,action:50,alert:25,date:"May 14"},
+// Per-lot timecourse data — each reflects that lot's actual outcome
+// Lot 017: best run, clean CPPs, titer 3.9 g/L
+const TC_017 = [
+  {day:0, temp:37.02,pH:7.01,do2:30.1,vcd:0.8, titer:0.00},
+  {day:1, temp:37.05,pH:7.00,do2:30.8,vcd:1.4, titer:0.00},
+  {day:2, temp:37.08,pH:7.02,do2:31.0,vcd:2.9, titer:0.02},
+  {day:3, temp:37.06,pH:7.03,do2:30.5,vcd:5.2, titer:0.08},
+  {day:4, temp:37.10,pH:7.01,do2:31.2,vcd:8.6, titer:0.21},
+  {day:5, temp:37.09,pH:7.02,do2:30.9,vcd:11.8,titer:0.52},
+  {day:6, temp:37.11,pH:7.04,do2:31.4,vcd:14.2,titer:0.98},
+  {day:7, temp:37.08,pH:7.03,do2:30.8,vcd:16.1,titer:1.54},
+  {day:8, temp:37.07,pH:7.02,do2:31.1,vcd:17.8,titer:2.18},
+  {day:9, temp:37.06,pH:7.01,do2:30.7,vcd:19.2,titer:2.74},
+  {day:10,temp:37.09,pH:7.03,do2:31.3,vcd:20.4,titer:3.12},
+  {day:11,temp:37.08,pH:7.02,do2:30.9,vcd:21.1,titer:3.44},
+  {day:12,temp:37.10,pH:7.04,do2:31.0,vcd:21.8,titer:3.67},
+  {day:13,temp:37.07,pH:7.03,do2:30.8,vcd:22.1,titer:3.82},
+  {day:14,temp:37.08,pH:7.02,do2:31.2,vcd:22.3,titer:3.90},
+];
+// Lot 016: solid run, titer 3.8 g/L — slightly lower VCD peak
+const TC_016 = [
+  {day:0, temp:37.01,pH:7.00,do2:29.8,vcd:0.7, titer:0.00},
+  {day:1, temp:37.04,pH:7.01,do2:30.4,vcd:1.3, titer:0.00},
+  {day:2, temp:37.06,pH:7.02,do2:30.7,vcd:2.7, titer:0.02},
+  {day:3, temp:37.05,pH:7.01,do2:30.2,vcd:4.9, titer:0.07},
+  {day:4, temp:37.08,pH:7.00,do2:30.9,vcd:8.1, titer:0.19},
+  {day:5, temp:37.07,pH:7.01,do2:30.6,vcd:11.2,titer:0.48},
+  {day:6, temp:37.09,pH:7.03,do2:31.1,vcd:13.6,titer:0.91},
+  {day:7, temp:37.06,pH:7.02,do2:30.5,vcd:15.4,titer:1.44},
+  {day:8, temp:37.05,pH:7.01,do2:30.8,vcd:17.1,titer:2.02},
+  {day:9, temp:37.07,pH:7.02,do2:30.4,vcd:18.5,titer:2.58},
+  {day:10,temp:37.08,pH:7.03,do2:31.0,vcd:19.6,titer:2.96},
+  {day:11,temp:37.06,pH:7.01,do2:30.7,vcd:20.3,titer:3.28},
+  {day:12,temp:37.09,pH:7.02,do2:30.8,vcd:20.9,titer:3.52},
+  {day:13,temp:37.07,pH:7.02,do2:30.6,vcd:21.2,titer:3.68},
+  {day:14,temp:37.08,pH:7.01,do2:30.9,vcd:21.4,titer:3.80},
+];
+// Lot 015: deviation run — pH drops to 6.74 on day 9, VCD stress visible, titer 3.1 g/L
+const TC_015 = [
+  {day:0, temp:37.00,pH:7.01,do2:30.2,vcd:0.8, titer:0.00},
+  {day:1, temp:37.03,pH:7.00,do2:30.5,vcd:1.4, titer:0.00},
+  {day:2, temp:37.05,pH:7.01,do2:30.8,vcd:2.8, titer:0.02},
+  {day:3, temp:37.04,pH:7.02,do2:30.3,vcd:5.0, titer:0.07},
+  {day:4, temp:37.07,pH:7.01,do2:31.0,vcd:8.3, titer:0.18},
+  {day:5, temp:37.06,pH:7.00,do2:30.7,vcd:11.4,titer:0.46},
+  {day:6, temp:37.08,pH:7.02,do2:31.2,vcd:13.8,titer:0.88},
+  {day:7, temp:37.05,pH:7.01,do2:30.6,vcd:15.6,titer:1.38},
+  {day:8, temp:37.04,pH:7.00,do2:30.9,vcd:17.2,titer:1.92},
+  {day:9, temp:36.98,pH:6.74,do2:29.1,vcd:17.8,titer:2.21}, // ← deviation: pH 6.74, temp dips
+  {day:10,temp:37.06,pH:6.92,do2:30.2,vcd:17.4,titer:2.44}, // recovery, VCD plateaus early
+  {day:11,temp:37.07,pH:7.01,do2:30.6,vcd:17.9,titer:2.62},
+  {day:12,temp:37.08,pH:7.02,do2:30.8,vcd:18.1,titer:2.82},
+  {day:13,temp:37.06,pH:7.01,do2:30.5,vcd:18.2,titer:2.98},
+  {day:14,temp:37.07,pH:7.00,do2:30.7,vcd:18.3,titer:3.10},
+];
+// Lot 014: consistent Phase II run, titer 3.6 g/L
+const TC_014 = [
+  {day:0, temp:37.01,pH:7.01,do2:30.0,vcd:0.8, titer:0.00},
+  {day:1, temp:37.04,pH:7.00,do2:30.6,vcd:1.4, titer:0.00},
+  {day:2, temp:37.06,pH:7.01,do2:30.8,vcd:2.8, titer:0.02},
+  {day:3, temp:37.05,pH:7.02,do2:30.3,vcd:5.0, titer:0.07},
+  {day:4, temp:37.08,pH:7.01,do2:31.0,vcd:8.2, titer:0.19},
+  {day:5, temp:37.07,pH:7.01,do2:30.7,vcd:11.1,titer:0.47},
+  {day:6, temp:37.09,pH:7.03,do2:31.2,vcd:13.5,titer:0.90},
+  {day:7, temp:37.06,pH:7.02,do2:30.6,vcd:15.3,titer:1.41},
+  {day:8, temp:37.05,pH:7.01,do2:30.9,vcd:16.9,titer:1.98},
+  {day:9, temp:37.07,pH:7.02,do2:30.5,vcd:18.2,titer:2.52},
+  {day:10,temp:37.08,pH:7.02,do2:31.1,vcd:19.3,titer:2.88},
+  {day:11,temp:37.06,pH:7.01,do2:30.8,vcd:19.9,titer:3.16},
+  {day:12,temp:37.08,pH:7.03,do2:30.9,vcd:20.4,titer:3.36},
+  {day:13,temp:37.07,pH:7.02,do2:30.7,vcd:20.7,titer:3.51},
+  {day:14,temp:37.07,pH:7.01,do2:30.8,vcd:20.9,titer:3.60},
+];
+// Lot 013: PPQ run — titer 3.5 g/L, slightly more variable DO2 early
+const TC_013 = [
+  {day:0, temp:36.99,pH:7.01,do2:29.6,vcd:0.7, titer:0.00},
+  {day:1, temp:37.03,pH:7.00,do2:30.2,vcd:1.3, titer:0.00},
+  {day:2, temp:37.05,pH:7.02,do2:30.5,vcd:2.6, titer:0.02},
+  {day:3, temp:37.04,pH:7.01,do2:29.9,vcd:4.8, titer:0.07},
+  {day:4, temp:37.07,pH:7.00,do2:30.7,vcd:7.9, titer:0.18},
+  {day:5, temp:37.06,pH:7.01,do2:30.3,vcd:10.8,titer:0.44},
+  {day:6, temp:37.08,pH:7.02,do2:30.9,vcd:13.1,titer:0.85},
+  {day:7, temp:37.05,pH:7.01,do2:30.4,vcd:14.8,titer:1.34},
+  {day:8, temp:37.04,pH:7.01,do2:30.7,vcd:16.3,titer:1.88},
+  {day:9, temp:37.06,pH:7.02,do2:30.2,vcd:17.5,titer:2.40},
+  {day:10,temp:37.07,pH:7.01,do2:30.8,vcd:18.5,titer:2.74},
+  {day:11,temp:37.05,pH:7.01,do2:30.5,vcd:19.1,titer:3.02},
+  {day:12,temp:37.07,pH:7.02,do2:30.6,vcd:19.6,titer:3.22},
+  {day:13,temp:37.06,pH:7.01,do2:30.4,vcd:19.8,titer:3.38},
+  {day:14,temp:37.06,pH:7.00,do2:30.6,vcd:20.0,titer:3.50},
+];
+const TC_BY_LOT = {
+  "BPC-2024-017": TC_017,
+  "BPC-2024-016": TC_016,
+  "BPC-2024-015": TC_015,
+  "BPC-2024-014": TC_014,
+  "BPC-2024-013": TC_013,
+};
+const TC_PARAMS = [
+  {key:"temp",  label:"Temperature", unit:"°C",        lo:36.5, hi:37.5, color:"#1A56DB"},
+  {key:"pH",    label:"pH",          unit:"",           lo:6.80, hi:7.20, color:"#0694A2"},
+  {key:"do2",   label:"Dissolved O₂",unit:"%",          lo:25,   hi:45,   color:"#057A55"},
+  {key:"vcd",   label:"Viable Cell Density", unit:"×10⁶/mL", lo:null,hi:null,color:"#7C3AED"},
+  {key:"titer", label:"Titer",       unit:"g/L",        lo:null, hi:null, color:"#D97706"},
 ];
 
 const DEV = {
@@ -129,16 +228,16 @@ export default function TacitusDemo() {
           </div>
           <span style={{width:1,height:16,background:"rgba(255,255,255,0.15)"}}/>
           <div style={{display:"flex",alignItems:"center",gap:8}}>
-            <div style={{width:26,height:26,borderRadius:6,background:"rgba(255,255,255,0.15)",border:`1px solid rgba(255,255,255,0.3)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,color:"#FFFFFF"}}>NJB</div>
+            <div style={{width:26,height:26,borderRadius:6,background:"rgba(255,255,255,0.15)",border:`1px solid rgba(255,255,255,0.3)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,color:"#FFFFFF"}}>BPC</div>
             <div>
-              <div style={{fontSize:13,fontWeight:600,color:"#FFFFFF",lineHeight:1.2}}>NJ Bio Inc.</div>
+              <div style={{fontSize:13,fontWeight:600,color:"#FFFFFF",lineHeight:1.2}}>BioPartner CDMO</div>
               <div style={{fontSize:10,color:"rgba(255,255,255,0.55)",letterSpacing:"0.04em"}}>SPONSOR DATA PORTAL</div>
             </div>
           </div>
         </div>
         <div style={{display:"flex",alignItems:"center",gap:14}}>
-          <div style={{fontSize:11,color:"rgba(255,255,255,0.55)"}}><span style={{color:"rgba(255,255,255,0.75)"}}>Logged in as </span>Priya Sharma · Merck KGaA CMC</div>
-          <div style={{width:30,height:30,borderRadius:"50%",background:"rgba(255,255,255,0.15)",border:`1px solid rgba(255,255,255,0.3)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,color:"#FFFFFF",fontWeight:700}}>PS</div>
+          <div style={{fontSize:11,color:"rgba(255,255,255,0.55)"}}><span style={{color:"rgba(255,255,255,0.75)"}}>Logged in as </span>Dan Smith · Pharma Sponsor CMC</div>
+          <div style={{width:30,height:30,borderRadius:"50%",background:"rgba(255,255,255,0.15)",border:`1px solid rgba(255,255,255,0.3)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,color:"#FFFFFF",fontWeight:700}}>DS</div>
         </div>
       </div>
 
@@ -146,7 +245,7 @@ export default function TacitusDemo() {
       <div style={{background:"rgba(6,148,162,0.06)",borderBottom:`1px solid rgba(6,148,162,0.18)`,padding:"7px 28px",display:"flex",alignItems:"center",gap:10,fontSize:11}}>
         <div style={{width:6,height:6,borderRadius:"50%",background:C.teal,boxShadow:`0 0 6px ${C.teal}`}}/>
         <span style={{color:C.teal,fontWeight:600}}>Latest ingestion:</span>
-        <span style={{color:C.inkMid}}>Batch record NJB-2024-017 received via email · May 18, 2024 09:14 EST · Tacitus AI extraction · Confidence 97.8% · Reviewed J. Martinez QA</span>
+        <span style={{color:C.inkMid}}>Batch record BPC-2024-017 received via email · May 18, 2024 09:14 EST · Tacitus AI extraction · Confidence 97.8% · Reviewed A. Chen, QA</span>
         <span style={{marginLeft:"auto",color:C.inkDim}}>1 CDMO connected · 17 batches indexed</span>
       </div>
 
@@ -159,7 +258,7 @@ export default function TacitusDemo() {
             {label:"Batches released",value:"14 / 15",sub:"1 deviation closed",color:C.pass},
             {label:"Avg titer (YTD)",value:"3.7 g/L",sub:"↑ 0.4 vs prior 5 lots",color:C.blue},
             {label:"Open deviations",value:"0",sub:"Last closed Apr 8",color:C.pass},
-            {label:"Avg AI confidence",value:"97.1%",sub:"Last 5 batch extractions",color:C.teal},
+            {label:"On-time batch release",value:"93%",sub:"14 of 15 lots released on schedule",color:C.teal},
           ].map(m=>(
             <Card key={m.label}>
               <Label>{m.label}</Label>
@@ -171,7 +270,7 @@ export default function TacitusDemo() {
 
         {/* Tabs */}
         <div style={{display:"flex",gap:0,borderBottom:`1px solid ${C.border}`,marginBottom:18,background:"#FFFFFF"}}>
-          {[["overview","Overview"],["batches","Batch Records"],["cpp","CPP Analysis"],["cqa","CQA Results"],["em","Env. Monitoring"]].map(([id,label])=>(
+          {[["overview","Overview"],["batches","Batch Records"],["cpp","CPP Analysis"],["cqa","CQA Results"],["timecourse","Process Timecourse"]].map(([id,label])=>(
             <button key={id} style={tabSty(id)} onClick={()=>setTab(id)}>{label}</button>
           ))}
         </div>
@@ -183,7 +282,7 @@ export default function TacitusDemo() {
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:14}}>
                 <div>
                   <div style={{fontSize:13,fontWeight:600,marginBottom:2}}>Titer trend — all programs YTD</div>
-                  <div style={{fontSize:11,color:C.inkDim}}>NJ Bio Inc. · lots 013–017</div>
+                  <div style={{fontSize:11,color:C.inkDim}}>BioPartner CDMO · lots 013–017</div>
                 </div>
               </div>
               <ResponsiveContainer width="100%" height={180}>
@@ -222,7 +321,7 @@ export default function TacitusDemo() {
                     </div>
                     <div style={{textAlign:"right"}}>
                       <div style={{fontSize:13,fontWeight:600,color:b.titer>=3.5?C.pass:b.titer>=2.5?C.warn:C.fail}}>{b.titer} g/L</div>
-                      <div style={{fontSize:10,color:C.inkDim,marginTop:2}}>conf. {b.confidence}%</div>
+                      <div style={{fontSize:10,color:C.inkDim,marginTop:2}}>{b.type} batch</div>
                     </div>
                     <div style={{minWidth:110,textAlign:"right"}}>{statusPill(b.status)}</div>
                   </div>
@@ -256,7 +355,7 @@ export default function TacitusDemo() {
         {tab==="batches" && (
           <Card style={{padding:0,overflow:"hidden"}}>
             <div style={{padding:"14px 18px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <div style={{fontSize:13,fontWeight:600}}>All batch records — NJ Bio Inc.</div>
+              <div style={{fontSize:13,fontWeight:600}}>All batch records — BioPartner CDMO</div>
               <div style={{fontSize:11,color:C.inkDim}}>Click any row to view CPP detail</div>
             </div>
             <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
@@ -360,7 +459,7 @@ export default function TacitusDemo() {
                   <span style={{fontSize:13,fontWeight:600}}>CPP Summary — </span>
                   <span style={{fontSize:13,color:C.blue,fontFamily:"monospace"}}>{sel.lot}</span>
                 </div>
-                <div style={{fontSize:11,color:C.inkDim}}>Tacitus AI · Conf. {sel.confidence}% · Reviewed J. Martinez QA</div>
+                <div style={{fontSize:11,color:C.inkDim}}>Tacitus AI · Conf. {sel.confidence}% · Reviewed A. Chen, QA</div>
               </div>
               <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
                 <thead>
@@ -403,7 +502,7 @@ export default function TacitusDemo() {
                 <div style={{padding:"12px 18px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                   <div>
                     <div style={{fontSize:13,fontWeight:600}}>CQA Release Results — {BATCHES[0].lot}</div>
-                    <div style={{fontSize:11,color:C.inkDim,marginTop:2}}>Certificate of Analysis · Issued NJ Bio QU · May 20, 2024</div>
+                    <div style={{fontSize:11,color:C.inkDim,marginTop:2}}>Certificate of Analysis · Issued BioPartner QU · May 20, 2024</div>
                   </div>
                   <Pill label="All 6 pass" color={C.pass} bg="rgba(15,195,115,0.12)" dot/>
                 </div>
@@ -460,40 +559,129 @@ export default function TacitusDemo() {
           </div>
         )}
 
-        {/* ENV MONITORING */}
-        {tab==="em" && (
+        {/* PROCESS TIMECOURSE */}
+        {tab==="timecourse" && (
           <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            <Card style={{padding:0,overflow:"hidden"}}>
-              <div style={{padding:"14px 18px",borderBottom:`1px solid ${C.border}`}}>
-                <div style={{fontSize:13,fontWeight:600}}>Environmental monitoring — NJ Bio Inc. — Week of May 13</div>
-                <div style={{fontSize:11,color:C.inkDim,marginTop:2}}>Viable air sampling · All suites supporting active programs</div>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
+              <div>
+                <div style={{fontSize:13,fontWeight:600,color:C.ink}}>Process timecourse — {sel.lot}</div>
+                <div style={{fontSize:11,color:C.inkDim,marginTop:2}}>14-day fed-batch run · CPP and growth metrics extracted from batch record</div>
               </div>
-              <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
-                <thead>
-                  <tr style={{borderBottom:`1px solid ${C.border}`}}>
-                    {["Suite / Grade","Sample date","Viable count (CFU/m³)","Alert limit","Action limit","Result"].map(h=>(
-                      <th key={h} style={{textAlign:"left",padding:"9px 14px",fontSize:10,fontWeight:600,color:C.inkDim,textTransform:"uppercase",letterSpacing:"0.07em"}}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {EM_DATA.map((r,i)=>(
-                    <tr key={r.suite} style={{borderBottom:`1px solid ${C.border}`,background:i%2===0?"transparent":C.glass}}>
-                      <td style={{padding:"10px 14px",fontWeight:600,color:C.ink}}>{r.suite}</td>
-                      <td style={{padding:"10px 14px",color:C.inkMid,fontSize:12}}>{r.date}</td>
-                      <td style={{padding:"10px 14px",fontFamily:"monospace",fontWeight:600,color:r.viable===0?C.inkMid:r.viable<=r.alert?C.pass:r.viable<=r.action?C.warn:C.fail}}>{r.viable}</td>
-                      <td style={{padding:"10px 14px",color:C.inkDim,fontFamily:"monospace",fontSize:11}}>{r.alert}</td>
-                      <td style={{padding:"10px 14px",color:C.inkDim,fontFamily:"monospace",fontSize:11}}>{r.action}</td>
-                      <td style={{padding:"10px 14px"}}><Pill label="✓ Pass" color={C.pass} bg="rgba(15,195,115,0.1)"/></td>
-                    </tr>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <label style={{fontSize:11,color:C.inkMid,fontWeight:500}}>Lot:</label>
+                <select
+                  value={sel.id}
+                  onChange={e => setSel(BATCHES.find(b => b.id === parseInt(e.target.value)))}
+                  style={{fontSize:12,color:C.ink,background:"#fff",border:`1px solid ${C.border}`,borderRadius:6,padding:"5px 10px",cursor:"pointer",outline:"none",fontFamily:"monospace"}}
+                >
+                  {BATCHES.map(b => (
+                    <option key={b.id} value={b.id}>{b.lot} — {b.molecule} · {b.phase}</option>
                   ))}
-                </tbody>
-              </table>
-            </Card>
+                </select>
+                {sel.lot === "BPC-2024-015"
+                  ? <Pill label="1 CPP excursion — Day 9" color={C.warn} bg="rgba(217,119,6,0.1)" dot/>
+                  : <Pill label="All CPPs in range" color={C.pass} bg="rgba(5,122,85,0.1)" dot/>}
+              </div>
+            </div>
+
             <Card>
-              <Label>Why this data is in your portal</Label>
-              <div style={{fontSize:12,color:C.inkMid,lineHeight:1.7,marginTop:4}}>
-                Environmental monitoring is included as Tier 1 visibility — available before and during your program to demonstrate that NJ Bio's manufacturing environment remains in a qualified state of control. All suites supporting your mAb-072 program have maintained passing EM results for 18 consecutive months. This data is available for inclusion in your BLA Section 3.2.S.2.4.
+              <div style={{fontSize:12,fontWeight:600,color:C.ink,marginBottom:12}}>Titer accumulation & viable cell density</div>
+              <ResponsiveContainer width="100%" height={200}>
+                <AreaChart data={TC_BY_LOT[sel.lot] || TC_017} margin={{top:5,right:10,bottom:5,left:0}}>
+                  <defs>
+                    <linearGradient id="titerFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#D97706" stopOpacity={0.2}/>
+                      <stop offset="100%" stopColor="#D97706" stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="vcdFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#7C3AED" stopOpacity={0.15}/>
+                      <stop offset="100%" stopColor="#7C3AED" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke={C.border} vertical={false}/>
+                  <XAxis dataKey="day" tick={{fontSize:11,fill:C.inkDim}} tickLine={false} axisLine={false} tickFormatter={v=>`Day ${v}`}/>
+                  <YAxis yAxisId="titer" domain={[0,5]} tick={{fontSize:11,fill:"#D97706"}} tickLine={false} axisLine={false} width={28} tickFormatter={v=>`${v}g`}/>
+                  <YAxis yAxisId="vcd" orientation="right" domain={[0,30]} tick={{fontSize:11,fill:"#7C3AED"}} tickLine={false} axisLine={false} width={32} tickFormatter={v=>`${v}M`}/>
+                  <Tooltip contentStyle={{background:"#fff",border:`1px solid ${C.border}`,borderRadius:6,fontSize:11}}/>
+                  <Area yAxisId="titer" type="monotone" dataKey="titer" name="Titer (g/L)" stroke="#D97706" strokeWidth={2.5} fill="url(#titerFill)" dot={false} activeDot={{r:4}}/>
+                  <Area yAxisId="vcd" type="monotone" dataKey="vcd" name="VCD (×10⁶/mL)" stroke="#7C3AED" strokeWidth={2} fill="url(#vcdFill)" dot={false} activeDot={{r:4}}/>
+                </AreaChart>
+              </ResponsiveContainer>
+              <div style={{display:"flex",gap:20,marginTop:8,paddingTop:8,borderTop:`1px solid ${C.border}`}}>
+                <div style={{display:"flex",alignItems:"center",gap:6,fontSize:11}}><div style={{width:12,height:3,background:"#D97706",borderRadius:2}}/><span style={{color:C.inkMid}}>Titer (g/L) — left axis</span></div>
+                <div style={{display:"flex",alignItems:"center",gap:6,fontSize:11}}><div style={{width:12,height:3,background:"#7C3AED",borderRadius:2}}/><span style={{color:C.inkMid}}>Viable Cell Density (×10⁶/mL) — right axis</span></div>
+                <div style={{marginLeft:"auto",fontSize:11,color:C.pass,fontWeight:500}}>
+                  Final titer: {(TC_BY_LOT[sel.lot]||TC_017).at(-1).titer.toFixed(2)} g/L · Peak VCD: {Math.max(...(TC_BY_LOT[sel.lot]||TC_017).map(d=>d.vcd)).toFixed(1)} ×10⁶/mL
+                </div>
+              </div>
+            </Card>
+
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+              <Card>
+                <div style={{fontSize:12,fontWeight:600,color:C.ink,marginBottom:12}}>Temperature — full run</div>
+                <ResponsiveContainer width="100%" height={140}>
+                  <LineChart data={TC_BY_LOT[sel.lot] || TC_017} margin={{top:4,right:8,bottom:4,left:0}}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={C.border} vertical={false}/>
+                    <XAxis dataKey="day" tick={{fontSize:10,fill:C.inkDim}} tickLine={false} axisLine={false} tickFormatter={v=>`D${v}`}/>
+                    <YAxis domain={[36.2,37.8]} tick={{fontSize:10,fill:C.inkDim}} tickLine={false} axisLine={false} width={28}/>
+                    <Tooltip contentStyle={{background:"#fff",border:`1px solid ${C.border}`,borderRadius:6,fontSize:11}}/>
+                    <ReferenceLine y={37.5} stroke={C.fail} strokeDasharray="3 2" strokeOpacity={0.5}/>
+                    <ReferenceLine y={36.5} stroke={C.fail} strokeDasharray="3 2" strokeOpacity={0.5}/>
+                    <Line type="monotone" dataKey="temp" name="Temp (°C)" stroke="#1A56DB" strokeWidth={2} dot={false} activeDot={{r:3}}/>
+                  </LineChart>
+                </ResponsiveContainer>
+                <div style={{display:"flex",gap:12,marginTop:6,fontSize:10,color:C.inkDim}}>
+                  <span>SP: 37.0°C</span><span>Range: 36.5–37.5°C</span><span style={{color:C.pass}}>0 excursions</span>
+                </div>
+              </Card>
+              <Card>
+                <div style={{fontSize:12,fontWeight:600,color:C.ink,marginBottom:12}}>pH — full run</div>
+                <ResponsiveContainer width="100%" height={140}>
+                  <LineChart data={TC_BY_LOT[sel.lot] || TC_017} margin={{top:4,right:8,bottom:4,left:0}}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={C.border} vertical={false}/>
+                    <XAxis dataKey="day" tick={{fontSize:10,fill:C.inkDim}} tickLine={false} axisLine={false} tickFormatter={v=>`D${v}`}/>
+                    <YAxis domain={[6.6,7.4]} tick={{fontSize:10,fill:C.inkDim}} tickLine={false} axisLine={false} width={28}/>
+                    <Tooltip contentStyle={{background:"#fff",border:`1px solid ${C.border}`,borderRadius:6,fontSize:11}}/>
+                    <ReferenceLine y={7.2} stroke={C.fail} strokeDasharray="3 2" strokeOpacity={0.5}/>
+                    <ReferenceLine y={6.8} stroke={C.fail} strokeDasharray="3 2" strokeOpacity={0.5}/>
+                    <Line type="monotone" dataKey="pH" name="pH" stroke="#0694A2" strokeWidth={2} dot={false} activeDot={{r:3}}/>
+                  </LineChart>
+                </ResponsiveContainer>
+                <div style={{display:"flex",gap:12,marginTop:6,fontSize:10,color:C.inkDim}}>
+                  <span>SP: 7.00</span><span>Range: 6.80–7.20</span><span style={{color:C.pass}}>0 excursions</span>
+                </div>
+              </Card>
+            </div>
+
+            <Card>
+              <div style={{fontSize:12,fontWeight:600,color:C.ink,marginBottom:12}}>Dissolved oxygen — full run</div>
+              <ResponsiveContainer width="100%" height={120}>
+                <AreaChart data={TC_BY_LOT[sel.lot] || TC_017} margin={{top:4,right:10,bottom:4,left:0}}>
+                  <defs>
+                    <linearGradient id="doFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#057A55" stopOpacity={0.2}/>
+                      <stop offset="100%" stopColor="#057A55" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke={C.border} vertical={false}/>
+                  <XAxis dataKey="day" tick={{fontSize:10,fill:C.inkDim}} tickLine={false} axisLine={false} tickFormatter={v=>`D${v}`}/>
+                  <YAxis domain={[20,50]} tick={{fontSize:10,fill:C.inkDim}} tickLine={false} axisLine={false} width={28}/>
+                  <Tooltip contentStyle={{background:"#fff",border:`1px solid ${C.border}`,borderRadius:6,fontSize:11}}/>
+                  <ReferenceLine y={45} stroke={C.warn} strokeDasharray="3 2" strokeOpacity={0.5}/>
+                  <ReferenceLine y={25} stroke={C.warn} strokeDasharray="3 2" strokeOpacity={0.5}/>
+                  <Area type="monotone" dataKey="do2" name="DO₂ (%)" stroke="#057A55" strokeWidth={2} fill="url(#doFill)" dot={false} activeDot={{r:3}}/>
+                </AreaChart>
+              </ResponsiveContainer>
+              <div style={{display:"flex",gap:12,marginTop:4,fontSize:10,color:C.inkDim}}>
+                <span>SP: 30%</span><span>Range: 25–45%</span><span style={{color:C.pass}}>0 excursions</span>
+                <span style={{marginLeft:"auto"}}>Dashed lines = acceptable range limits</span>
+              </div>
+            </Card>
+
+            <Card style={{background:"rgba(5,122,85,0.04)",border:`1px solid rgba(5,122,85,0.15)`}}>
+              <div style={{fontSize:12,color:C.inkMid,lineHeight:1.7}}>
+                <strong style={{color:C.ink}}>Data source: </strong>
+                Daily summary statistics extracted from the executed batch record by Tacitus AI. Each point represents the 24-hour mean for that process parameter. Full second-by-second time-series is sourced from the process historian (OSIsoft PI / DeltaV) via the Tacitus historian connector — giving you a complete picture of bioreactor conditions across temperature, pH, dissolved oxygen, viable cell density, and titer accumulation for the full 14-day run.
               </div>
             </Card>
           </div>
@@ -507,7 +695,7 @@ export default function TacitusDemo() {
               <circle cx="11" cy="11" r="5" stroke="white" strokeWidth="1.5" fill="none" strokeOpacity={0.9}/>
               <circle cx="11" cy="11" r="1.5" fill="white" fillOpacity={0.9}/>
             </svg>
-            <span>Tacitus · NJ Bio Inc. Sponsor Portal · Powered by Tacitus AI · Data current May 23, 2024</span>
+            <span>Tacitus · BioPartner CDMO Sponsor Portal · Powered by Tacitus AI · Data current May 23, 2024</span>
           </div>
           <span>1 CDMO · 17 batches indexed · 97.1% avg extraction confidence</span>
         </div>
